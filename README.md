@@ -25,7 +25,7 @@ Lessons are released three per day from 25 to 31 December 2026. A lesson is link
 <!-- schedule:start -->
 | Day | Lesson | Phase | Published |
 | ---: | --- | --- | --- |
-| 1 | Meet the clubs | 1. Learn the database | Not yet released |
+| 1 | [Meet the clubs](daily-challenges/day-01.md) | 1. Learn the database | 25 December 2026 |
 | 2 | Filter club finances | 1. Learn the database | Not yet released |
 | 3 | Stadiums and attendance | 1. Learn the database | Not yet released |
 | 4 | Players and staff | 1. Learn the database | Not yet released |
