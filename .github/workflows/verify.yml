@@ -1,0 +1,124 @@
+name: Verify course
+
+on:
+  push:
+    branches:
+      - '**'
+      - '!ci-results/**'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'Days to run, such as 5 or 1-3,7. Leave empty for all.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: PostgreSQL ${{ matrix.postgres }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ['16', '18']
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}
+        env:
+          # A disposable server that only this job can reach.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: postgres
+    steps:
+      - name: Check out the course
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Make sure psql is available
+        run: |
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install --yes postgresql-client
+          fi
+          psql --version
+
+      - name: Read the day scope sent with this commit
+        if: github.event.repository.private
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SERVER: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: bash tools/ci/read_scope.sh >> "$GITHUB_ENV"
+
+      - name: Install, check and run the course
+        env:
+          DAYS: ${{ inputs.days }}
+        run: python3 tools/ci/verify.py --output ci-output --days "$DAYS"
+
+      - name: Show the summary
+        if: always()
+        run: |
+          if [ -f ci-output/summary.md ]; then
+            cat ci-output/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Keep the output
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: pg${{ matrix.postgres }}
+          path: ci-output/
+          if-no-files-found: warn
+          retention-days: 7
+
+  publish-results:
+    name: Send the results back
+    needs: verify
+    if: always() && github.event.repository.private && github.ref_type == 'branch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the course
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Collect the output
+        continue-on-error: true
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: pg*
+          path: results
+
+      - name: Push the results branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SERVER: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          mkdir -p results
+          python3 tools/ci/combine.py results "$SOURCE_SHA" 16 18
+          bash tools/ci/publish_results.sh results

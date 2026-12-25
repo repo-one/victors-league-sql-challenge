@@ -1,0 +1,24 @@
+# Output of the automated check
+ci-output/
+_ci/
+
+# Python
+__pycache__/
+*.pyc
+
+# Passwords and local settings
+.env
+.pgpass
+pgpass.conf
+
+# DBeaver and editors
+.dbeaver/
+.project
+.settings/
+.idea/
+.vscode/
+
+# Operating systems
+.DS_Store
+Thumbs.db
+desktop.ini
