@@ -1,0 +1,52 @@
+name: Publish release
+
+# A release is published by pushing a tag that has a message, such as v0.1.0.
+# The first line of the message is the title. The rest, after one empty line,
+# is the release notes. Each run publishes every such tag that has no release yet.
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Publish tags that have no release yet
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Create a release from each tag message
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$REPOSITORY/git/matching-refs/tags/v" \
+            --jq '.[] | select(.object.type == "tag") | [(.ref | sub("^refs/tags/"; "")), .object.sha] | @tsv' \
+            | sort -V > tags.tsv
+          published=0
+          while IFS=$'\t' read -r tag sha <&3; do
+            if gh release view "$tag" --repo "$REPOSITORY" >/dev/null 2>&1; then
+              continue
+            fi
+            gh api "repos/$REPOSITORY/git/tags/$sha" --jq .message > message.txt
+            title="$(head -n 1 message.txt)"
+            tail -n +3 message.txt > notes.md
+            if [ -z "$title" ] || [ ! -s notes.md ]; then
+              echo "Skipped $tag: its message needs a title, an empty line and then the notes." >&2
+              continue
+            fi
+            gh release create "$tag" --repo "$REPOSITORY" --verify-tag --title "$title" --notes-file notes.md
+            echo "Published $tag: $title" >> "$GITHUB_STEP_SUMMARY"
+            published=$((published + 1))
+          done 3< tags.tsv
+          echo "Releases published in this run: $published"
