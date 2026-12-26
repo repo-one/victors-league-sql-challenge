@@ -39,6 +39,7 @@ SETTLEMENT_RESET = "database/maintenance/reset_settlement.sql"
 LAB = "database/scenarios/day17_lab.sql"
 REPORTS = ("club_financial_performance", "competition_dashboard", "competition_expenses", "competition_revenue",
            "final_settlement", "prize_distribution", "tournament_standings")
+PAID_REPORTS = ("final_settlement", "competition_dashboard")   # these change when the batch is paid
 LEARNER_CHECKS = ("database/checks/smoke_check.sql", "database/checks/integrity_checks.sql")
 LIMIT = "-c statement_timeout=120000"
 
@@ -350,6 +351,7 @@ class Checker:
             return "the sessions did not overlap, so the lock was not tested; run again", ""
         detail = (f"one settled, one already_settled after waiting {waits['already_settled']:.1f} s, "
                   f"32 payments, total {paid}")
+        self.reports_after_payment()
         reset = self.root / SETTLEMENT_RESET
         if reset.exists():
             error, _ = self.db.run_file(DATABASE, reset, self.log("settlement-reset"))
@@ -358,6 +360,29 @@ class Checker:
                 self.compare_snapshots("settlement reset restores the baseline", before,
                                        self.snapshot("after-settlement-reset"), "Scenarios")
         return "", detail
+
+    def reports_after_payment(self):
+        """Run the reports that change with the payment while the batch is paid.
+
+        The other run of the reports starts from the clean baseline, where no
+        batch exists. These results go to their own folder, reports-paid.
+        """
+        for name in PAID_REPORTS:
+            file = self.root / "reports" / f"{name}.sql"
+            if not file.exists():
+                continue
+            label = f"{name}.sql after the payment"
+            statements, problems = split_statements(file.read_bytes().decode("utf-8-sig").replace("\r\n", "\n"))
+            if problems or not statements:
+                self.report.record("Scenarios", label, "; ".join(problems) or "the file has no SQL")
+                continue
+            result = self.db.run_statements(DATABASE, statements, self.log(f"report-paid-{name}"), (),
+                                            f"{READ_ONLY} {LIMIT}")
+            grids = [g for g in result.grids if g is not None]
+            for number, grid in enumerate(grids, 1):
+                self.save("reports-paid", name if len(grids) == 1 else f"{name}-{number}", grid)
+            self.report.record("Scenarios", label, result.error or ("" if grids else "the report returned no grid"),
+                               f"rows: {', '.join(str(len(g.rows)) for g in grids)}")
 
     def run_lab(self):
         problem = self.load_baseline("clean", fresh=True)

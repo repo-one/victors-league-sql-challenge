@@ -28,7 +28,7 @@ Lessons are released three per day from 25 to 31 December 2026. A lesson is link
 | 1 | [Meet the clubs](daily-challenges/day-01.md) | 1. Learn the database | 25 December 2026 |
 | 2 | [Filter club finances](daily-challenges/day-02.md) | 1. Learn the database | 25 December 2026 |
 | 3 | [Stadiums and attendance](daily-challenges/day-03.md) | 1. Learn the database | 25 December 2026 |
-| 4 | Players and staff | 1. Learn the database | Not yet released |
+| 4 | [Players and staff](daily-challenges/day-04.md) | 1. Learn the database | 26 December 2026 |
 | 5 | Build the first financial snapshot | 1. Learn the database | Not yet released |
 | 6 | Fixtures and match results | 2. Work like an analyst | Not yet released |
 | 7 | Commercial revenue | 2. Work like an analyst | Not yet released |
@@ -176,7 +176,7 @@ GitHub Actions runs on every push, on PostgreSQL 16 and on PostgreSQL 18. Each r
 1. installs the database, resets it, installs it again and compares the two copies
 2. runs the check suite, which includes invalid changes that the database must refuse
 3. runs both solutions of every published exercise and compares their answers
-4. once the Day 21 files are published, pays one batch from two sessions at the same time to test the locking
+4. once the Day 21 files are published, pays one batch from two sessions at the same time to test the locking, then runs the settlement report and the dashboard on the paid batch
 
 The badge at the top shows the latest result. Click it to see the runs. The database, its checks and the published lessons have been run on PostgreSQL 16.16 and 18.7, and both gave the same answers.
 

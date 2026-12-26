@@ -38,7 +38,7 @@ The organiser and each club report separately. Every income and cost row names i
 | Occupancy | Turnstile attendance ÷ usable capacity for that match | `v_matchday_contribution` |
 | Funding headroom | Cash before prizes − unpaid costs − liquidity reserve | `v_funding_headroom` |
 
-Matchday contribution leaves out payroll, general maintenance, insurance, match officials and the visiting club's travel. The final is reported apart from the home grounds.
+Matchday contribution leaves out payroll, general maintenance, insurance, match officials and the visiting club's travel. The final is reported apart from the home grounds. The organiser's £1.5 million hire of the final's venue is an internal transfer, not a matchday cost, so it is left out as well.
 
 Growth compares only the streams marked `is_comparable`: club sponsorship, merchandise and domestic operations. Tickets and distributions began in 2026, so including them would exaggerate growth.
 

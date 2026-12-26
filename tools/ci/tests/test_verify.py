@@ -11,7 +11,7 @@ import helpers
 from combine import combine
 from psql import Psql, first_error
 from scope import parse_scope
-from verify import CHECKS, LAB, LEARNER_CHECKS, REPORTS, RESET, SETTLEMENT, SETTLEMENT_RESET, Checker
+from verify import CHECKS, LAB, LEARNER_CHECKS, PAID_REPORTS, REPORTS, RESET, SETTLEMENT, SETTLEMENT_RESET, Checker
 
 LESSON = (helpers.FIXTURES / "day-01.sql").read_text(encoding="utf-8")
 
@@ -175,6 +175,11 @@ class VerifyTests(unittest.TestCase):
         self.assertNotIn("SKIP", summary)
         for name in ("two sessions pay one batch", "Day 17 lab", *(f"{n}.sql" for n in REPORTS)):
             self.assertIn(f"- PASS · {name}", summary)
+        # The two reports that change with the payment also run while the batch is paid.
+        for name in PAID_REPORTS:
+            self.assertIn(f"- PASS · {name}.sql after the payment · rows: 1", summary)
+            self.assertIn("6", (self.folder / f"out/reports-paid/{name}.csv").read_text())
+        self.assertFalse((self.folder / "out/reports-paid/prize_distribution.csv").exists())
 
     def test_reports(self):
         self.write("reports/dashboard.sql", "-- @baseline: database/scenarios/setup_nine.sql\nselect n /*state*/;")

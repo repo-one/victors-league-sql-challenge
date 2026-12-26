@@ -116,7 +116,7 @@ create table finance_category (
     source_table     text not null
 );
 comment on table finance_category is 'One row per income or expense category.';
-comment on column finance_category.is_commercial is 'Counts towards the Day 07 commercial total: sponsorship, commercial partnership, merchandise.';
+comment on column finance_category.is_commercial is 'Marks a commercial stream: title sponsorship, commercial partnerships, club sponsorship and merchandise. Day 07 adds up the two that belong to clubs.';
 comment on column finance_category.is_comparable is 'Club stream that existed in both 2025 and 2026, so it belongs in like-for-like growth.';
 comment on column finance_category.source_table is 'The single table allowed to supply this category. Protects against double counting.';
 -- ------------------------------------------------------------------
@@ -531,7 +531,7 @@ create table prize_rule (
     primary key (ruleset_id, trigger_event)
 );
 comment on table prize_rule is 'One row per award in a ruleset. Amount is GBP per trigger.';
-comment on column prize_rule.exclusive_group is 'Awards sharing a value here cannot both go to one club. NULL = stacks with everything.';
+comment on column prize_rule.exclusive_group is 'Awards sharing a value here are meant never to go to the same club. This is a label: no constraint enforces it. NULL = stacks with everything.';
 
 create table prize_pool (
     pool_id          integer primary key,

@@ -202,7 +202,7 @@ select contract_id, owner_id, partner_id, category_code, period_id, period_statu
        round(total_value * month_no / term_months, 2)
      - round(total_value * (month_no - 1) / term_months, 2) as amount
 from months;
-comment on view v_contract_recognition is 'Derived. One row per contract per month: even monthly recognition. Differences of cumulative rounding make the months add up to the contract value exactly. Includes future months, flagged by period_status.';
+comment on view v_contract_recognition is 'Derived. One row per contract per month: even monthly recognition. Differences of cumulative rounding make the months of a whole term add up to the contract value exactly. A contract with months outside reporting_period has no rows for them, so its rows add up to less. Includes future months, flagged by period_status.';
 
 create view v_broadcast_allocation as
 with weights as (

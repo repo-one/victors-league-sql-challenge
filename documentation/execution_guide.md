@@ -128,6 +128,6 @@ Work through these in order:
 7. **Accented names in another order.** The database must be created by file `00`, which fixes the sort rules.
 8. **Changed data.** Run `run_all_checks.sql`. If something fails, reset and install again.
 
-Query plans, costs and timings on Day 17 will differ from the lesson. The rows returned should not.
+Query plans, costs and timings on Day 17 can differ from the lesson. The rows returned should not.
 
 If it still differs on a fresh install, please report it. [CONTRIBUTING.md](../CONTRIBUTING.md) says what to include.

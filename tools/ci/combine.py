@@ -17,7 +17,8 @@ def differences(folder, versions):
     first = folder / f"pg{versions[0]}"
     for version in versions[1:]:
         other = folder / f"pg{version}"
-        for file in sorted(first.glob("day-*/*.csv")) + sorted(first.glob("reports/*.csv")):
+        for file in (sorted(first.glob("day-*/*.csv")) + sorted(first.glob("reports/*.csv"))
+                     + sorted(first.glob("reports-paid/*.csv"))):
             twin = other / file.relative_to(first)
             if twin.exists() and twin.read_bytes() != file.read_bytes():
                 found.append(f"{file.relative_to(first).as_posix()}: {versions[0]} and {version} differ")

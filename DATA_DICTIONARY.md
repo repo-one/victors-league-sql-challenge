@@ -56,7 +56,7 @@ Defines the season and its settlement date.
 - **Also unique:** `season_code`
 - **Dates:** Local calendar dates.
 - **Kind:** Source.
-- **First used:** D09-Q04, through `v_group_standing`.
+- **First used:** D09-Q04 (Overkill), through `v_group_standing`.
 
 | Column | Type | NULL means | Meaning |
 | --- | --- | --- | --- |
@@ -75,7 +75,7 @@ The date spine for monthly reports.
 - **Also unique:** `period_start`; `period_end`; `close_date`
 - **Dates:** `close_date` is when the books closed. It is the month end, except December 2026, which closed early on 28 December.
 - **Kind:** Source.
-- **First used:** D05-Q01, through `v_income_recognised`; named directly in D14-Q05.
+- **First used:** D05-Q01, through `v_income_recognised`; named directly in D10-Q03.
 
 | Column | Type | NULL means | Meaning |
 | --- | --- | --- | --- |
@@ -196,7 +196,7 @@ The list of income and cost categories, and the one table allowed to supply each
 | `category_name` | `text` | Not allowed | Display name. |
 | `direction` | `text` | Not allowed | `income` or `expense`. |
 | `category_group` | `text` | Not allowed | Wider grouping, such as `matchday` or `overhead`. |
-| `is_commercial` | `boolean` | Not allowed | Counts towards the Day 07 commercial total: sponsorship, commercial partnership, merchandise. |
+| `is_commercial` | `boolean` | Not allowed | Marks a commercial stream: title sponsorship, commercial partnerships, club sponsorship and merchandise. Day 07 adds up the two that belong to clubs. |
 | `is_comparable` | `boolean` | Not allowed | Club stream that existed in both 2025 and 2026, so it belongs in like-for-like growth. |
 | `source_table` | `text` | Not allowed | The single table allowed to supply this category. Protects against double counting. |
 
@@ -210,7 +210,7 @@ The competition stages.
 - **Primary key:** `stage_code`
 - **Also unique:** `stage_name`; `stage_order`
 - **Kind:** Source.
-- **First used:** D03-Q04, opened to find the stage codes; read by a query from D06-Q04, through `v_knockout_tie_result`.
+- **First used:** D03-Q04, opened to find the stage codes; read by a query from D06-Q04, through `v_knockout_tie_result`; named directly in D19-Q03.
 
 | Column | Type | NULL means | Meaning |
 | --- | --- | --- | --- |
@@ -357,7 +357,7 @@ The four kinds of ticket.
 - **Primary key:** `ticket_category_code`
 - **Also unique:** `ticket_category_name`; `display_order`
 - **Kind:** Source.
-- **First used:** D13-Q01, as the lookup for `ticket_sale`.
+- **First used:** D13-Q01 (Overkill), as the lookup for `ticket_sale`.
 
 | Column | Type | NULL means | Meaning |
 | --- | --- | --- | --- |
@@ -744,7 +744,7 @@ Payments of costs.
 - **Foreign keys:** `expense_id` → `expense` (`expense_id`)
 - **Dates:** `paid_on` is the cash date.
 - **Kind:** Source.
-- **First used:** D20-Q03, through `v_funding_headroom`.
+- **First used:** D16-Q02 (Overkill).
 
 | Column | Type | NULL means | Meaning |
 | --- | --- | --- | --- |
@@ -763,7 +763,7 @@ Cash held at the start of the year.
 - **Foreign keys:** `entity_id` → `entity` (`entity_id`)
 - **Dates:** Start of 1 January 2026.
 - **Kind:** Source.
-- **First used:** D20-Q03, through `v_funding_headroom`.
+- **First used:** D20-Q01 (Overkill), through `v_funding_headroom`; named directly in D20-Q03 (Overkill).
 
 | Column | Type | NULL means | Meaning |
 | --- | --- | --- | --- |
@@ -798,7 +798,7 @@ Amounts used to judge what the organiser can afford.
 - **Primary key:** `season_id`, `assumption_code`
 - **Foreign keys:** `season_id` → `season` (`season_id`)
 - **Kind:** Source.
-- **First used:** D20-Q03, through `v_funding_headroom`.
+- **First used:** D20-Q01 (Overkill), through `v_funding_headroom`.
 
 | Column | Type | NULL means | Meaning |
 | --- | --- | --- | --- |
@@ -910,7 +910,7 @@ What each result is worth.
 | `award_group` | `text` | Not allowed | Wider grouping, such as `stage`. |
 | `description` | `text` | Not allowed | Plain-language description. |
 | `award_basis` | `text` | Not allowed | `per_entry`, `per_match`, `per_stage` or `placement`. |
-| `exclusive_group` | `text` | Stacks with every other award | Awards sharing a value here cannot both go to one club. NULL = stacks with everything. |
+| `exclusive_group` | `text` | Stacks with every other award | Awards sharing a value here are meant never to go to the same club. This is a label: no constraint enforces it. NULL = stacks with everything. |
 | `amount` | `numeric(14,2)` | Not allowed | GBP. |
 
 #### `prize_pool`
@@ -1015,7 +1015,7 @@ The awards frozen into an obligation when it was proposed. Empty after installat
 - **Foreign keys:** `obligation_id` → `settlement_obligation` (`obligation_id`); `fixture_id` → `fixture` (`fixture_id`)
 - **Dates:** Uses the dates on its batch.
 - **Kind:** Written by the settlement functions.
-- **First used:** D20-Q03.
+- **First used:** D20-Q03, written by `propose_settlement`; named directly in D20-Q05.
 
 | Column | Type | NULL means | Meaning |
 | --- | --- | --- | --- |
@@ -1077,7 +1077,7 @@ Totals calculated in Python, without PostgreSQL, for the checks to compare.
 - **One row is:** a control.
 - **Primary key:** `control_name`
 - **Kind:** Source, from the generator.
-- **First used:** None; read by the check suite.
+- **First used:** D13-Q01 (Overkill); also read by the check suite.
 
 | Column | Type | NULL means | Meaning |
 | --- | --- | --- | --- |
@@ -1275,7 +1275,7 @@ One row per knockout tie (15) with aggregate goals, shootout and winner. Shootou
 
 ### `v_contract_recognition`
 
-One row per contract per month: even monthly recognition. Differences of cumulative rounding make the months add up to the contract value exactly. Includes future months, flagged by period_status.
+One row per contract per month: even monthly recognition. Differences of cumulative rounding make the months of a whole term add up to the contract value exactly. A contract with months outside reporting_period has no rows for them, so its rows add up to less. Includes future months, flagged by period_status.
 
 - **One row is:** an agreement and month.
 - **Kind:** Derived.
@@ -1292,7 +1292,7 @@ One row per club. Truncate to pence, then give leftover pennies to the largest r
 - **Kind:** Derived.
 - **Reads from:** `v_group_standing`, `broadcast_policy`.
 - **NULL:** None expected.
-- **First used:** Not named by an exercise. File 08 posts the shares from it, and D11-Q04 rebuilds them.
+- **First used:** D11-Q04 (Overkill). File 08 posts the shares from it, and the exercise works them out again from the policy.
 - **Columns:** `season_id`, `club_id`, `points`, `equal_share_unrounded`, `merit_share_unrounded`, `allocated_amount`, `received_residual_penny`
 
 ### `v_income_recognised`
@@ -1336,7 +1336,7 @@ One row per cash event per entity, dated when the cash moved. Start from opening
 - **Kind:** Derived.
 - **Reads from:** `receipt`, `club_monthly_income`, `ticket_sale`, `expense_payment`, `player_payroll`, `staff_payroll`, `fixture_official`, `internal_transfer`, `settlement_payment`.
 - **NULL:** None expected.
-- **First used:** D20-Q03, through `v_funding_headroom`.
+- **First used:** D20-Q01 (Overkill), through `v_funding_headroom`; named directly in D21-Q05.
 - **Columns:** `source_table`, `source_key`, `owner_id`, `cash_date`, `signed_amount`
 
 ### `v_funding_headroom`
@@ -1347,7 +1347,7 @@ One row per season: cash the organiser can commit to prizes after unpaid costs a
 - **Kind:** Derived.
 - **Reads from:** `season`, `opening_cash`, `funding_assumption`, `v_cash_movement`, `v_expense_recognised`.
 - **NULL:** None expected.
-- **First used:** D20-Q03, through the settlement functions.
+- **First used:** D20-Q01 (Overkill); read by the settlement functions from D20-Q03.
 - **Columns:** `season_id`, `as_of_date`, `opening_cash`, `cash_in`, `cash_out_before_prizes`, `cash_before_prizes`, `unpaid_costs`, `liquidity_reserve`, `funding_headroom`
 
 ### `v_award_trigger`
@@ -1358,7 +1358,7 @@ One row per award earned on the pitch, before pricing. Grouping by stage stops t
 - **Kind:** Derived.
 - **Reads from:** `season_entry`, `v_match_side`, `v_group_standing`, `v_knockout_tie_result`.
 - **NULL:** NULL `fixture_id`: not earned by one match.
-- **First used:** D20-Q01, through `v_club_entitlement`.
+- **First used:** D19-Q01 (Overkill), through `v_entitlement_component`.
 - **Columns:** `season_id`, `club_id`, `trigger_event`, `trigger_key`, `fixture_id`
 
 ### `v_entitlement_component`
@@ -1369,7 +1369,7 @@ One row per priced award under the approved ruleset.
 - **Kind:** Derived.
 - **Reads from:** `v_award_trigger`, `prize_ruleset`, `prize_rule`.
 - **NULL:** NULL `fixture_id`: not earned by one match.
-- **First used:** D20-Q01, through `v_club_entitlement`; used by D21-Q03.
+- **First used:** D19-Q01 (Overkill).
 - **Columns:** `season_id`, `ruleset_id`, `club_id`, `trigger_event`, `trigger_key`, `fixture_id`, `award_group`, `amount`
 
 ### `v_club_entitlement`
@@ -1380,7 +1380,7 @@ One row per club: gross award, approved adjustments, net. Not an approval and no
 - **Kind:** Derived.
 - **Reads from:** `v_entitlement_component`, `prize_adjustment`.
 - **NULL:** None expected. No approved adjustment shows as zero.
-- **First used:** D20-Q01.
+- **First used:** D19-Q05 (Overkill); read by a standard solution from D20-Q01.
 - **Columns:** `season_id`, `ruleset_id`, `club_id`, `gross_amount`, `adjustment_amount`, `net_amount`
 
 ### `v_club_financial_year`
@@ -1402,7 +1402,7 @@ One row per completed match: the ticket owner's net receipts less that owner's c
 - **Kind:** Derived.
 - **Reads from:** `fixture`, `ticket_sale`, `attendance`, `expense`.
 - **NULL:** None expected.
-- **First used:** Not named by an exercise. Day 13 builds the same measure by hand.
+- **First used:** D13-Q03 (Overkill). The standard solutions of Day 13 build the same measure by hand.
 - **Columns:** `fixture_id`, `match_date`, `stage_code`, `stadium_id`, `ticket_owner_id`, `is_neutral`, `gross_receipts`, `refunds`, `net_receipts`, `match_costs`, `contribution`, `turnstile_attendance`, `usable_capacity`, `occupancy`
 
 ### `v_final_classification`
@@ -1413,7 +1413,7 @@ One row per club (32). Clubs sharing a placement_band finished level; display_or
 - **Kind:** Derived.
 - **Reads from:** `v_group_standing`, `club`, `v_match_side`, `stage`, `v_knockout_tie_result`.
 - **NULL:** None expected.
-- **First used:** D21-Q01.
+- **First used:** D21-Q01 (Overkill).
 - **Columns:** `season_id`, `display_order`, `placement_band`, `classification`, `club_id`, `club_name`, `highest_stage_code`, `highest_stage`, `group_code`, `group_position`, `group_played`, `group_won`, `group_drawn`, `group_lost`, `group_goals_for`, `group_goals_against`, `group_goal_difference`, `group_points`
 
 ### `v_club_settlement`
@@ -1424,7 +1424,7 @@ One row per club (32): awards, adjustments, approval, payment and balance. Uses 
 - **Kind:** Derived.
 - **Reads from:** `v_final_classification`, `v_entitlement_component`, `prize_adjustment`, settlement tables.
 - **NULL:** NULL `batch_ref`: no batch yet. NULL `adjustment_reasons`: no approved adjustment.
-- **First used:** D21-Q05.
+- **First used:** D21-Q04.
 - **Columns:** `season_id`, `display_order`, `club_id`, `club_name`, `classification`, `placement_band`, `highest_stage`, `group_won`, `group_drawn`, `group_lost`, `participation`, `group_wins`, `group_draws`, `qualification`, `stage_appearances`, `finalist`, `gross_entitlement`, `adjustments`, `adjustment_reasons`, `pending_adjustments`, `net_entitlement`, `batch_ref`, `approved_amount`, `unapproved_amount`, `amount_paid`, `outstanding`, `payment_status`
 
 ### `v_competition_dashboard`
