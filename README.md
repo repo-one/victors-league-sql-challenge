@@ -31,7 +31,7 @@ Lessons are released three per day from 25 to 31 December 2026. A lesson is link
 | 4 | [Players and staff](daily-challenges/day-04.md) | 1. Learn the database | 26 December 2026 |
 | 5 | [Build the first financial snapshot](daily-challenges/day-05.md) | 1. Learn the database | 26 December 2026 |
 | 6 | [Fixtures and match results](daily-challenges/day-06.md) | 2. Work like an analyst | 26 December 2026 |
-| 7 | Commercial revenue | 2. Work like an analyst | Not yet released |
+| 7 | [Commercial revenue](daily-challenges/day-07.md) | 2. Work like an analyst | 28 December 2026 |
 | 8 | Payroll and operating costs | 2. Work like an analyst | Not yet released |
 | 9 | Group-stage standings | 2. Work like an analyst | Not yet released |
 | 10 | Financial and sporting performance | 2. Work like an analyst | Not yet released |
