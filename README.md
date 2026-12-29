@@ -37,7 +37,7 @@ Lessons are released three per day from 25 to 31 December 2026. A lesson is link
 | 10 | [Financial and sporting performance](daily-challenges/day-10.md) | 2. Work like an analyst | 28 December 2026 |
 | 11 | [Broadcasting distributions](daily-challenges/day-11.md) | 3. Analyse the whole competition | 28 December 2026 |
 | 12 | [Sponsorship timing](daily-challenges/day-12.md) | 3. Analyse the whole competition | 28 December 2026 |
-| 13 | Matchday contribution | 3. Analyse the whole competition | Not yet released |
+| 13 | [Matchday contribution](daily-challenges/day-13.md) | 3. Analyse the whole competition | 29 December 2026 |
 | 14 | Payroll detail and windows | 3. Analyse the whole competition | Not yet released |
 | 15 | Consolidated reporting | 3. Analyse the whole competition | Not yet released |
 | 16 | Trends and a simple forecast | 3. Analyse the whole competition | Not yet released |
