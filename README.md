@@ -44,7 +44,7 @@ Lessons are released three per day from 25 to 31 December 2026. A lesson is link
 | 17 | [Query performance](daily-challenges/day-17.md) | 4. Performance, controls and settlement | 30 December 2026 |
 | 18 | [Financial controls](daily-challenges/day-18.md) | 4. Performance, controls and settlement | 30 December 2026 |
 | 19 | [Calculate entitlements](daily-challenges/day-19.md) | 4. Performance, controls and settlement | 31 December 2026 |
-| 20 | Prepare the payments | 4. Performance, controls and settlement | Not yet released |
+| 20 | [Prepare the payments](daily-challenges/day-20.md) | 4. Performance, controls and settlement | 31 December 2026 |
 | 21 | Settle the season | 4. Performance, controls and settlement | Not yet released |
 <!-- schedule:end -->
 
