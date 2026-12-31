@@ -45,10 +45,27 @@ Lessons are released three per day from 25 to 31 December 2026. A lesson is link
 | 18 | [Financial controls](daily-challenges/day-18.md) | 4. Performance, controls and settlement | 30 December 2026 |
 | 19 | [Calculate entitlements](daily-challenges/day-19.md) | 4. Performance, controls and settlement | 31 December 2026 |
 | 20 | [Prepare the payments](daily-challenges/day-20.md) | 4. Performance, controls and settlement | 31 December 2026 |
-| 21 | Settle the season | 4. Performance, controls and settlement | Not yet released |
+| 21 | [Settle the season](daily-challenges/day-21.md) | 4. Performance, controls and settlement | 31 December 2026 |
 <!-- schedule:end -->
 
 The [exercise index](documentation/exercise_index.md) lists all 105 follow-along exercises, with the main SQL idea and the tables behind each one.
+
+## How the season ended
+
+Villans FC won the Victors League. The final against Giallorossi FC finished 1-1, and Villans FC won the shootout 3-1. [Day 21](daily-challenges/day-21.md) reads that result from the recorded match, checks every club's prize against the rules, and pays the approved batch through one controlled function.
+
+After approved adjustments, the 32 clubs earned £92,587,654.33 in prizes, inside a pool limit of £100,000,000.00. Four finished reports show the closed season. Run them after Day 21, because the settlement and the dashboard change when the batch is paid:
+
+| Report | What it shows |
+| --- | --- |
+| [Final standings](reports/tournament_standings.sql) | The eight group tables, every knockout tie and the final classification of all 32 clubs |
+| [Prize distribution](reports/prize_distribution.sql) | What each club earned under the approved rules and adjustments, reconciled to the pool |
+| [Final settlement](reports/final_settlement.sql) | What each club was approved, paid and still owed, with the payment list |
+| [Competition dashboard](reports/competition_dashboard.sql) | The organiser's position at 28 December 2026, one row for each measure |
+
+## Extra Time · The empty-seat audit
+
+How many of the empty seats could the clubs actually have sold? Take on [six optional SQL challenges](bonus/README.md). Trace tickets from sale to turnstile, compare return fixtures and pick five matches for a sales trial. The pack includes hints, answer checks and a runnable SQL key. You can play through it before or after settlement on the same database.
 
 ## The four phases
 
